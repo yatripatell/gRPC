@@ -1,0 +1,113 @@
+syntax = "proto3";
+
+package order;
+
+/*
+ * Common status codes returned by server
+ */
+enum StatusCode
+{
+	STATUS_OK = 0;
+	STATUS_ERROR = 1;
+	STATUS_INVALID_REQUEST = 2;
+	STATUS_ORDER_NOT_FOUND = 3;
+	STATUS_CONNECTION_ERROR = 4;
+	STATUS_INTERNAL_SERVER_ERROR = 5;
+	STATUS_UNSUPPORTED_VERSION = 6;
+}
+
+/*
+ * Priority of order
+ */
+enum Priority
+{
+	LOW = 0;
+	MEDIUM = 1;
+	HIGH = 2;
+}
+
+/*
+ * Extra client information
+ */
+message ClientInfo
+{
+	string client_name = 1;
+	string client_version = 2;
+	string machine_name = 3;
+}
+
+/*
+ * Order placement request
+ */
+message OrderRequest
+{
+	string item = 1;
+	int32 quantity = 2;
+
+	Priority priority = 3;
+
+	bool express_delivery = 4;
+	bool notify_customer = 5;
+
+	string coupon_code = 6;
+
+	ClientInfo client_info = 7;
+
+	string request_id = 8;
+}
+
+/*
+ * Get order request
+ */
+message OrderId
+{
+	int32 id = 1;
+}
+
+/*
+ * Generic API response
+ */
+message ApiStatus
+{
+	StatusCode code = 1;
+
+	bool all_ok = 2;
+
+	string message = 3;
+}
+
+/*
+ * Order response
+ */
+message OrderReply
+{
+	ApiStatus status = 1;
+
+	int32 id = 2;
+
+	string item = 3;
+
+	int32 quantity = 4;
+
+	string order_status = 5;
+
+	Priority priority = 6;
+
+	bool express_delivery = 7;
+
+	string request_id = 8;
+
+	int64 timestamp = 9;
+}
+
+/*
+ * Service
+ */
+service OrderService
+{
+	rpc PlaceOrder(OrderRequest)
+		returns (OrderReply);
+
+	rpc GetOrder(OrderId)
+		returns (OrderReply);
+}
